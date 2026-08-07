@@ -388,7 +388,9 @@ def _open_call_span(
     for evaluator events even when logfire is not available.
     """
     if _LOGFIRE_INSTALLED:
-        attrs = recorded_inputs or {}
+        attrs = dict(recorded_inputs) if recorded_inputs else {}
+        attrs.pop('msg_template', None)
+        attrs.pop('_span_name', None)
         with logfire_span(msg_template, _span_name=span_name, **attrs) as span:
             yield span
     else:
