@@ -240,7 +240,7 @@ class Evaluator(BaseEvaluator, Generic[InputsT, OutputT, MetadataT]):
             of evaluation names to either of those.
         """
         output = self.evaluate(ctx)
-        if inspect.iscoroutine(output):  # pragma: no cover
+        if inspect.isawaitable(output):  # pragma: no cover
             return get_event_loop().run_until_complete(output)
         else:
             return cast(EvaluatorOutput, output)
@@ -261,7 +261,7 @@ class Evaluator(BaseEvaluator, Generic[InputsT, OutputT, MetadataT]):
         # Note: If self.evaluate is synchronous, but you need to prevent this from blocking, override this method with:
         # return await anyio.to_thread.run_sync(self.evaluate, ctx)
         output = self.evaluate(ctx)
-        if inspect.iscoroutine(output):
+        if inspect.isawaitable(output):
             return await output
         else:
             return cast(EvaluatorOutput, output)
