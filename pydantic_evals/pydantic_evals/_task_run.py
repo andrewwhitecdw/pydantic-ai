@@ -41,7 +41,7 @@ def run_task() -> Iterator[Callable[[], dict[str, Any]]]:
         return {
             'attributes': task_run.attributes,
             'metrics': task_run.metrics,
-            'duration': duration,
+            'duration': time.perf_counter() - t0,
             '_span_tree': span_tree,
         }
 
@@ -49,7 +49,6 @@ def run_task() -> Iterator[Callable[[], dict[str, Any]]]:
         with context_subtree() as span_tree:
             t0 = time.perf_counter()
             yield get_eval_context_kwargs
-            duration = time.perf_counter() - t0
     finally:
         CURRENT_TASK_RUN.reset(token)
     if isinstance(span_tree, SpanTree):  # pragma: no branch
