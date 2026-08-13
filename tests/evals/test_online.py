@@ -725,6 +725,7 @@ async def test_configure_updates_default_config():
 
     original_on_max = DEFAULT_CONFIG.on_max_concurrency
     original_emit = DEFAULT_CONFIG.emit_otel_events
+    original_include_baggage = DEFAULT_CONFIG.include_baggage
 
     try:
         configure(enabled=False, default_sample_rate=0.5)
@@ -750,7 +751,7 @@ async def test_configure_updates_default_config():
         DEFAULT_CONFIG.default_sample_rate = original_rate
         DEFAULT_CONFIG.on_max_concurrency = original_on_max
         DEFAULT_CONFIG.emit_otel_events = original_emit
-        DEFAULT_CONFIG.include_baggage = True
+        DEFAULT_CONFIG.include_baggage = original_include_baggage
 
 
 @pytest.mark.anyio
