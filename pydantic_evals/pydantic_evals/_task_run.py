@@ -36,6 +36,8 @@ class TaskRun:
 def run_task() -> Iterator[Callable[[], dict[str, Any]]]:
     task_run = TaskRun()
     token = CURRENT_TASK_RUN.set(task_run)
+    duration: float = 0.0
+    span_tree: SpanTree | None = None
 
     def get_eval_context_kwargs() -> dict[str, Any]:
         return {
