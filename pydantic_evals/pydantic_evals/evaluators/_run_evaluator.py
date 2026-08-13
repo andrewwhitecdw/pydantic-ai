@@ -52,12 +52,12 @@ async def run_evaluator(
     Raises:
         ValueError: If the evaluator returns a value of an invalid type.
     """
-    evaluate = evaluator.evaluate_async
+    evaluate_fn = evaluator.evaluate_async
     if retry is not None:
         # import from pydantic_ai.retries to trigger more descriptive import error if tenacity is missing
         from pydantic_ai.retries import retry as tenacity_retry
 
-        evaluate = tenacity_retry(**retry)(evaluate)
+        evaluate_fn = tenacity_retry(**retry)(evaluate_fn)
 
     # Read `evaluator_version` off the subclass if it was declared — an optional
     # class attribute, fetched via getattr to keep it opt-in without touching the
@@ -78,7 +78,7 @@ async def run_evaluator(
             evaluator_name=evaluator_name,
             _span_name='evaluator: {evaluator_name}',
         ):
-            raw_results = await evaluate(ctx)
+            raw_results = await evaluate_fn(ctx)
 
             try:
                 results = _EVALUATOR_OUTPUT_ADAPTER.validate_python(raw_results)
