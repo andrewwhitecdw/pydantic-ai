@@ -260,12 +260,11 @@ class Dataset(BaseModel, Generic[InputsT, OutputT, MetadataT], extra='forbid', a
             )
 
         case_names = set[str]()
-        for case in cases:
-            if case.name is None:
-                continue
-            if case.name in case_names:
-                raise ValueError(f'Duplicate case name: {case.name!r}')
-            case_names.add(case.name)
+        for i, case in enumerate(cases, 1):
+            case_name = case.name or f'Case {i}'
+            if case_name in case_names:
+                raise ValueError(f'Duplicate case name: {case_name!r}')
+            case_names.add(case_name)
 
         super().__init__(
             name=name,
