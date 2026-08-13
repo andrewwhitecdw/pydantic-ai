@@ -36,12 +36,17 @@ class TaskRun:
 def run_task() -> Iterator[Callable[[], dict[str, Any]]]:
     task_run = TaskRun()
     token = CURRENT_TASK_RUN.set(task_run)
+    duration: float | None = None
 
     def get_eval_context_kwargs() -> dict[str, Any]:
+        if duration is None:
+            elapsed = time.perf_counter() - t0
+        else:
+            elapsed = duration
         return {
             'attributes': task_run.attributes,
             'metrics': task_run.metrics,
-            'duration': duration,
+            'duration': elapsed,
             '_span_tree': span_tree,
         }
 
