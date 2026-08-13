@@ -48,9 +48,6 @@ async def run_evaluator(
 
     Returns:
         A list of evaluation results, or an evaluator failure if an exception is raised during its execution.
-
-    Raises:
-        ValueError: If the evaluator returns a value of an invalid type.
     """
     evaluate = evaluator.evaluate_async
     if retry is not None:
