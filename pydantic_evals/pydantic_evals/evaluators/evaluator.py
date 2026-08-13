@@ -202,7 +202,7 @@ class Evaluator(BaseEvaluator, Generic[InputsT, OutputT, MetadataT]):
         # base (alongside `evaluator_version`) and read it directly.
         evaluation_name = getattr(self, 'evaluation_name', None)
         if isinstance(evaluation_name, str):
-            # If the evaluator has an attribute `name` of type string, use that
+            # If the evaluator has an attribute `evaluation_name` of type string, use that
             return evaluation_name
 
         return self.get_serialization_name()
