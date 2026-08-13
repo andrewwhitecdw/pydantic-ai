@@ -79,27 +79,6 @@ async def run_evaluator(
             _span_name='evaluator: {evaluator_name}',
         ):
             raw_results = await evaluate(ctx)
-
-            try:
-                results = _EVALUATOR_OUTPUT_ADAPTER.validate_python(raw_results)
-            except ValidationError as e:
-                raise ValueError(f'{evaluator!r}.evaluate returned a value of an invalid type: {raw_results!r}.') from e
-
-            results = _convert_to_mapping(results, scalar_name=evaluator_name)
-
-            details: list[EvaluationResult] = []
-            for name, result in results.items():
-                if not isinstance(result, EvaluationReason):
-                    result = EvaluationReason(value=result)
-                details.append(
-                    EvaluationResult(
-                        name=name,
-                        value=result.value,
-                        reason=result.reason,
-                        source=source,
-                        evaluator_version=evaluator_version,
-                    )
-                )
     except Exception as e:
         return EvaluatorFailure(
             name=evaluator_name,
@@ -108,6 +87,27 @@ async def run_evaluator(
             source=source,
             error_type=type(e).__name__,
             evaluator_version=evaluator_version,
+        )
+
+    try:
+        results = _EVALUATOR_OUTPUT_ADAPTER.validate_python(raw_results)
+    except ValidationError as e:
+        raise ValueError(f'{evaluator!r}.evaluate returned a value of an invalid type: {raw_results!r}.') from e
+
+    results = _convert_to_mapping(results, scalar_name=evaluator_name)
+
+    details: list[EvaluationResult] = []
+    for name, result in results.items():
+        if not isinstance(result, EvaluationReason):
+            result = EvaluationReason(value=result)
+        details.append(
+            EvaluationResult(
+                name=name,
+                value=result.value,
+                reason=result.reason,
+                source=source,
+                evaluator_version=evaluator_version,
+            )
         )
 
     return details
