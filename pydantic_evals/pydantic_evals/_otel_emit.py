@@ -107,7 +107,7 @@ def _baggage_attrs() -> Mapping[str, Any] | None:
     bag = baggage.get_all()
     if not bag:
         return None
-    return {str(k): v for k, v in bag.items()}
+    return {k: v for k, v in bag.items()}
 
 
 def build_parent_context(span_reference: SpanReference | None) -> Context | None:
