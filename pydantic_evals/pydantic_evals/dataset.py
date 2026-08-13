@@ -735,7 +735,11 @@ class Dataset(BaseModel, Generic[InputsT, OutputT, MetadataT], extra='forbid', a
             row.evaluators = evaluators
             cases.append(row)
         if errors:
-            raise ExceptionGroup(f'{len(errors)} error(s) loading evaluators from registry', errors[:3])
+            displayed_errors = errors[:3]
+            raise ExceptionGroup(
+                f'{len(displayed_errors)} of {len(errors)} error(s) loading evaluators from registry',
+                displayed_errors,
+            )
         # Use default_name if no name was provided in the serialized data
         name = dataset_model.name if dataset_model.name is not None else default_name
         result = cls(name=name, cases=cases, report_evaluators=report_evaluators)
