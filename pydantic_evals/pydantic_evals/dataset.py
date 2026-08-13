@@ -231,9 +231,9 @@ class Dataset(BaseModel, Generic[InputsT, OutputT, MetadataT], extra='forbid', a
     """Name of the dataset. Required in future versions."""
     cases: list[Case[InputsT, OutputT, MetadataT]]
     """List of test cases in the dataset."""
-    evaluators: list[Evaluator[InputsT, OutputT, MetadataT]] = []
+    evaluators: list[Evaluator[InputsT, OutputT, MetadataT]] = Field(default_factory=list)
     """List of evaluators to be used on all cases in the dataset."""
-    report_evaluators: list[ReportEvaluator[InputsT, OutputT, MetadataT]] = []
+    report_evaluators: list[ReportEvaluator[InputsT, OutputT, MetadataT]] = Field(default_factory=list)
     """Evaluators that operate on the full report to produce experiment-wide analyses."""
 
     def __init__(
