@@ -491,7 +491,7 @@ class Dataset(BaseModel, Generic[InputsT, OutputT, MetadataT], extra='forbid', a
             expected_output: The expected output of the task, used for comparison in evaluators.
             evaluators: Tuple of evaluators specific to this case, in addition to dataset-level evaluators.
         """
-        if name in {case.name for case in self.cases}:
+        if name is not None and name in {case.name for case in self.cases}:
             raise ValueError(f'Duplicate case name: {name!r}')
 
         case = Case[InputsT, OutputT, MetadataT](
