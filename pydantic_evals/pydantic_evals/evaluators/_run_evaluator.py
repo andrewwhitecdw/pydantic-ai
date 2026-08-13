@@ -80,12 +80,22 @@ async def run_evaluator(
         ):
             raw_results = await evaluate(ctx)
 
-            try:
-                results = _EVALUATOR_OUTPUT_ADAPTER.validate_python(raw_results)
-            except ValidationError as e:
-                raise ValueError(f'{evaluator!r}.evaluate returned a value of an invalid type: {raw_results!r}.') from e
+            if isinstance(raw_results, Mapping):
+                # Validate mapping outputs separately from the full EvaluatorOutput union.
+                # Pydantic's union validation tries EvaluationReason before Mapping, so a
+                # dict with `value`/`reason` keys would be coerced into a single reason and
+                # the intended result names would be lost.
+                try:
+                    results = _MAPPING_OUTPUT_ADAPTER.validate_python(raw_results)
+                except ValidationError as e:
+                    raise ValueError(f'{evaluator!r}.evaluate returned a value of an invalid type: {raw_results!r}.') from e
+            else:
+                try:
+                    results = _EVALUATOR_OUTPUT_ADAPTER.validate_python(raw_results)
+                except ValidationError as e:
+                    raise ValueError(f'{evaluator!r}.evaluate returned a value of an invalid type: {raw_results!r}.') from e
 
-            results = _convert_to_mapping(results, scalar_name=evaluator_name)
+                results = _convert_to_mapping(results, scalar_name=evaluator_name)
 
             details: list[EvaluationResult] = []
             for name, result in results.items():
@@ -114,6 +124,11 @@ async def run_evaluator(
 
 
 _EVALUATOR_OUTPUT_ADAPTER = TypeAdapter[EvaluatorOutput](EvaluatorOutput)
+
+
+_MAPPING_OUTPUT_ADAPTER = TypeAdapter[Mapping[str, EvaluationScalar | EvaluationReason]](
+    Mapping[str, EvaluationScalar | EvaluationReason]
+)
 
 
 def _convert_to_mapping(
