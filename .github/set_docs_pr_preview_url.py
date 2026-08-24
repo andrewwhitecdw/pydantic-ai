@@ -6,7 +6,7 @@ import httpx
 DEPLOY_OUTPUT = os.environ['DEPLOY_OUTPUT']
 GITHUB_TOKEN = os.environ['GITHUB_TOKEN']
 REPOSITORY = os.environ['REPOSITORY']
-PULL_REQUEST_NUMBER = os.environ['PULL_REQUEST_NUMBER']
+PULL_REQUEST_NUMBER = os.getenv('PULL_REQUEST_NUMBER')
 REF = os.environ['REF']
 
 m = re.search(r'https://(\S+)\.workers\.dev', DEPLOY_OUTPUT)
