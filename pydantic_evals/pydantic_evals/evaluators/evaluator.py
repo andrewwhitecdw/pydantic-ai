@@ -263,5 +263,4 @@ class Evaluator(BaseEvaluator, Generic[InputsT, OutputT, MetadataT]):
         output = self.evaluate(ctx)
         if inspect.iscoroutine(output):
             return await output
-        else:
-            return cast(EvaluatorOutput, output)
+        return cast(EvaluatorOutput, output)
